@@ -1,13 +1,25 @@
 # Touch Optimizer — Shizuku edition
 
 App Android chạy lệnh ở quyền `adb shell` (qua Shizuku, **không cần root**) để:
+- ⚡ **Tối ưu nhanh** — chạy cả 5 lệnh tối ưu bên dưới trong 1 lần bấm
 - Tắt animation hệ thống → giảm cảm giác trễ UI
 - Tăng `pointer_speed` → cảm ứng/con trỏ phản hồi nhanh hơn
 - Giảm `long_press_timeout` → gesture nhạy hơn
 - `pm trim-caches` toàn hệ thống → fix lag do đầy cache
 - `am kill-all` → kill app nền giải phóng RAM
+- Khôi phục từng phần hoặc **toàn bộ** về mặc định gốc
+- Xem RAM trống (`/proc/meminfo`) và đếm số tiến trình nền đang chạy
+- Mở thẳng Shizuku Manager từ trong app để kiểm tra/cấp quyền
 
 Có xin quyền `POST_NOTIFICATIONS` (Android 13+) để báo kết quả qua notification.
+
+### Về việc "đã cấp quyền mà app vẫn báo chưa có"
+
+Bản đầu chỉ kiểm tra trạng thái Shizuku **một lần duy nhất lúc mở app**
+(`onCreate`), nên nếu bạn cấp quyền từ bên trong Shizuku Manager rồi quay lại,
+hoặc Shizuku bị khởi động lại, màn hình vẫn hiện trạng thái cũ. Đã sửa: app giờ
+nghe trực tiếp sự kiện "binder sống/chết" của Shizuku và tự refresh mỗi khi
+quay lại màn hình (`onResume`), nên trạng thái luôn đúng ngay lập tức.
 
 ## Vì sao cần Shizuku
 

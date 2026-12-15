@@ -57,4 +57,37 @@ object OptimizeCommands {
         "echo POINTER_SPEED=$(settings get system pointer_speed)",
         "echo LONG_PRESS=$(settings get secure long_press_timeout)"
     ).joinToString("; ")
+
+    /** One-tap combo: everything that actually reduces felt lag, in the
+     *  order that matters most first (animations, then input timing,
+     *  then memory pressure). */
+    fun quickOptimizeAll(): String = listOf(
+        disableAnimations(),
+        setPointerSpeed(7),
+        setLongPressTimeout(200),
+        trimAllCaches(),
+        killBackgroundApps()
+    ).joinToString(" ; echo --- ; ")
+
+    /** Puts every setting this app touches back to stock Android
+     *  defaults — not just animations like [restoreAnimations]. */
+    fun resetAllToDefault(): String = listOf(
+        restoreAnimations(),
+        setPointerSpeed(0),
+        setLongPressTimeout(400) // AOSP's own default
+    ).joinToString(" && ")
+
+    /** Free/total RAM straight from the kernel — no root needed, every
+     *  process (even our own sandboxed one) can read /proc/meminfo, but
+     *  we run it through Shizuku anyway so it's reported the same way as
+     *  everything else and stays consistent with the "quick optimize"
+     *  before/after numbers. */
+    fun readMemoryInfo(): String =
+        "cat /proc/meminfo | grep -E 'MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree'"
+
+    /** How many background (cached/non-foreground) processes are
+     *  currently alive — a quick way to see whether "Kill app nền"
+     *  actually did anything. */
+    fun countBackgroundProcesses(): String =
+        "dumpsys activity processes | grep -c 'Proc #'"
 }

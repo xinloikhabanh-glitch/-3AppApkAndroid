@@ -4,6 +4,15 @@
     <!-- Android 13+ requires explicit runtime grant to post notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Android 11+ (targetSdk 30+) hides other apps' package info by
+         default (package visibility). Without this, PackageManager
+         .getLaunchIntentForPackage("moe.shizuku.privileged.api") always
+         returns null — even with Shizuku installed — so the "Mở Shizuku
+         Manager" button would always wrongly claim it isn't installed. -->
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/sym_def_app_icon"
