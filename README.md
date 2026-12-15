@@ -42,26 +42,34 @@ Code theo đúng kiến trúc UserService hiện tại của Shizuku API 13 (kh�
 3. Cài Touch Optimizer, mở app → bấm "Cấp quyền Shizuku" → chọn Allow trên
    dialog Shizuku hiện ra.
 
-## Build project này
+## Build APK
 
-Project đã viết đầy đủ Gradle + Kotlin, nhưng **mình không build được file
-.apk tại đây** — sandbox này không có Android SDK và cũng không có quyền tải
-SDK từ `dl.google.com` (mạng bị chặn ở gói Free). Cách build:
+### Cách 1 — GitHub Actions (tự động, không cần cài gì)
+Repo này có sẵn workflow `.github/workflows/build-apk.yml`: mỗi lần push lên
+`main`/`master` (hoặc chạy tay qua tab **Actions → Build APK → Run workflow**),
+GitHub tự cài JDK 17 + Android SDK + Gradle rồi build `assembleDebug`.
+Lấy file `.apk` ở tab **Actions** → chọn lần chạy mới nhất → mục **Artifacts**
+→ tải `touch-optimizer-debug-apk`.
 
-### Cách 1 — Android Studio (khuyên dùng)
-1. Mở Android Studio → "Open" → chọn thư mục `TouchOptimizer/`.
-2. Để Android Studio tự sync Gradle (nó sẽ tự tạo `gradlew`/`gradlew.bat` nếu
+### Cách 2 — Android Studio (build trên máy)
+1. Mở Android Studio → "Open" → chọn thư mục repo này.
+2. Để Android Studio tự sync Gradle (nó tự tạo `gradlew`/`gradlew.bat` nếu
    thiếu, và tự tải SDK components cần thiết).
 3. `Build > Build Bundle(s) / APK(s) > Build APK(s)`.
 4. File `.apk` nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
 
-### Cách 2 — command line (nếu đã có Android SDK cài sẵn)
+### Cách 3 — command line (nếu đã có Android SDK + Gradle cài sẵn)
 ```bash
 export ANDROID_HOME=/path/to/Android/Sdk
-cd TouchOptimizer
-gradle wrapper          # sinh gradlew nếu thư mục thiếu gradlew.bat/gradlew
-./gradlew assembleDebug
+gradle assembleDebug          # repo chưa có gradlew (xem ghi chú bên dưới)
 ```
+
+> **Ghi chú:** repo này chưa kèm `gradlew`/`gradlew.bat`/`gradle-wrapper.jar`
+> vì môi trường tạo project không tải được file wrapper từ
+> `services.gradle.org` (mạng bị chặn). Mở project bằng Android Studio một
+> lần sẽ tự sinh lại các file này, hoặc chạy `gradle wrapper --gradle-version 8.7`
+> nếu máy bạn đã có Gradle cài sẵn. Workflow GitHub Actions không bị ảnh hưởng
+> vì nó dùng Gradle do action tự cài, không qua `gradlew`.
 
 ## Lưu ý quan trọng
 
