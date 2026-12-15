@@ -8,7 +8,11 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned to 22.04, not ubuntu-latest (now 24.04): build-tools' `aidl`
+    # and `aapt2` binaries are still 32-bit ELF, and 24.04 dropped the
+    # 32-bit compat libs they need by default — they fail with a bare
+    # "exit value 1" and no error text. 22.04 still has those libs.
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout
@@ -29,6 +33,13 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
+      # Belt-and-suspenders for the same 32-bit issue noted above, in case
+      # a future runner image update strips these even on 22.04.
+      - name: Install 32-bit compat libs for aidl/aapt2
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends lib32z1 lib32stdc++6
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
