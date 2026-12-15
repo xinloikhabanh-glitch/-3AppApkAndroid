@@ -6,8 +6,13 @@ package com.touchopt.app;
 interface IUserService {
 
     // Runs one shell command and returns its combined stdout+stderr.
-    String execCommand(String command);
+    // AIDL requires EITHER all methods to have an explicit transaction id
+    // OR none of them — since destroy() below needs a fixed id (Shizuku's
+    // runtime calls it directly by that code), this one needs an explicit
+    // id too.
+    String execCommand(String command) = 1;
 
-    // Lets Shizuku clean the process up when the app unbinds.
+    // Shizuku calls this by this exact, fixed transaction code to clean
+    // the process up when the app unbinds — do not renumber it.
     void destroy() = 16777114;
 }
